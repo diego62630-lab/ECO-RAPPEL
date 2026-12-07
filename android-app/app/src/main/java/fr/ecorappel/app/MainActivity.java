@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
             View dot=new View(this); dot.setBackground(shape(colorFor(p[1]),30)); LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(9,42); dp.rightMargin=13; row.addView(dot,dp);
             LinearLayout dateBox=vertical(); row.addView(dateBox,new LinearLayout.LayoutParams(0,-2,1));
             String day=d.format(DateTimeFormatter.ofPattern("dd")); String month=d.format(DateTimeFormatter.ofPattern("MMM",Locale.FRENCH)).toUpperCase(Locale.FRENCH);
-            dateBox.addView(label(day+" "+month,16,WHITE,true));
+            String weekday=d.format(DateTimeFormatter.ofPattern("EEEE",Locale.FRENCH)).toUpperCase(Locale.FRENCH);\n            dateBox.addView(label(weekday+"  "+day+" "+month,16,WHITE,true));
             dateBox.addView(padded(p[1],13,MUTED,false,0,3,0,0));
             TextView del=label("×",25,MUTED,false); del.setGravity(Gravity.CENTER); del.setBackground(shape(PANEL2,12)); row.addView(del,new LinearLayout.LayoutParams(42,42));
             del.setOnClickListener(v->{new AlertDialog.Builder(this).setTitle("Supprimer la collecte ?").setMessage(p[1]+" • "+d.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))).setNegativeButton("Garder",null).setPositiveButton("Supprimer",(a,b)->{ArrayList<String>x=entries();x.remove(e);save(x);}).show();});
