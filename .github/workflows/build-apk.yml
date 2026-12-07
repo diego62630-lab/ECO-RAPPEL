@@ -29,7 +29,7 @@ jobs:
           }
           EOF
       - name: Build debug APK
-        run: gradle -I jvm17.init.gradle -p EcoRappel-Android assembleDebug
+        run: gradle -I "$GITHUB_WORKSPACE/jvm17.init.gradle" -p EcoRappel-Android assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: Eco-Rappel-debug
