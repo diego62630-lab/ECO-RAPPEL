@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,18 +14,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Extract and configure Android project
-        run: |
-          unzip -q Eco-Rappel-Android.zip
-          sed -i '/android {/a\    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }' EcoRappel-Android/app/build.gradle
-          echo "=== Android build configuration ==="
-          grep -A5 -n 'compileOptions' EcoRappel-Android/app/build.gradle
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
       - name: Build debug APK
-        run: gradle -p EcoRappel-Android assembleDebug
+        run: gradle -p android-app assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Eco-Rappel-debug
-          path: EcoRappel-Android/app/build/outputs/apk/debug/app-debug.apk
+          name: ECO-RAPPEL-debug
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
