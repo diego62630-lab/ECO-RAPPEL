@@ -4,6 +4,8 @@ import android.app.*;
 import android.os.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.widget.*;
 import java.time.*;
@@ -13,12 +15,16 @@ import java.util.*;
 public class MainActivity extends Activity {
     static final String PREF="eco_rappel", KEY="collectes";
     static final String[] TYPES={"Bac gris","Bac jaune","Bac bleu","Verre","Déchets verts","Sapins de Noël"};
-    static final int BG=Color.rgb(5,18,12), GREEN=Color.rgb(48,190,105), WHITE=Color.WHITE;
+    static final int BG=Color.rgb(6,17,12), PANEL=Color.rgb(15,35,24), PANEL2=Color.rgb(21,48,32);
+    static final int GREEN=Color.rgb(48,205,112), LIGHT=Color.rgb(158,239,183), WHITE=Color.WHITE, MUTED=Color.rgb(167,190,174);
     LinearLayout root, list;
+    TextView nextTitle, nextDate, countText;
     SharedPreferences prefs;
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
         prefs=getSharedPreferences(PREF,MODE_PRIVATE);
         seedIfEmpty();
         buildScreen();
@@ -44,31 +50,90 @@ public class MainActivity extends Activity {
         Collections.sort(a); return a;
     }
     void save(ArrayList<String> a) { prefs.edit().putString(KEY,String.join(";",a)).apply(); ReminderScheduler.scheduleAll(this); renderList(); }
-    TextView text(String s,int size,int color) { TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color); t.setPadding(18,12,18,12); return t; }
+    GradientDrawable shape(int color,int radius) {
+        GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius*getResources().getDisplayMetrics().density); return d;
+    }
+    TextView label(String s,int size,int color,boolean bold) {
+        TextView t=new TextView(this); t.setText(s); t.setTextSize(size); t.setTextColor(color);
+        if(bold)t.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        return t;
+    }
+    TextView padded(String s,int size,int color,boolean bold,int l,int t,int r,int b) {
+        TextView v=label(s,size,color,bold); v.setPadding(l,t,r,b); return v;
+    }
+    LinearLayout vertical() { LinearLayout l=new LinearLayout(this); l.setOrientation(1); return l; }
     void buildScreen() {
-        root=new LinearLayout(this); root.setOrientation(1); root.setPadding(18,26,18,18); root.setBackgroundColor(BG);
-        TextView title=text("♻ ECO-RAPPEL",30,GREEN); title.setTypeface(null,1); root.addView(title);
-        root.addView(text("Hesdin-l’Abbé • Collectes et rappels",17,WHITE));
-        TextView sub=text("Rappel automatique la veille à 19h00",18,WHITE); sub.setTypeface(null,1); root.addView(sub);
-        Button add=new Button(this); add.setText("+ AJOUTER UNE COLLECTE"); add.setTextColor(WHITE); add.setBackgroundTintList(android.content.res.ColorStateList.valueOf(GREEN)); root.addView(add);
+        ScrollView outer=new ScrollView(this); outer.setFillViewport(true); outer.setBackgroundColor(BG);
+        root=vertical(); root.setPadding(20,18,20,24); outer.addView(root); setContentView(outer);
+
+        LinearLayout brand=new LinearLayout(this); brand.setGravity(Gravity.CENTER_VERTICAL);
+        TextView mark=label("♻",34,GREEN,true); mark.setPadding(0,0,10,0); brand.addView(mark);
+        LinearLayout brandWords=vertical(); brandWords.addView(label("ECO-RAPPEL",25,LIGHT,true)); brandWords.addView(label("HESDIN-L’ABBÉ  •  COLLECTES",10,MUTED,true)); brand.addView(brandWords);
+        root.addView(brand);
+        root.addView(padded("Bonjour ! Voici vos prochaines collectes.",14,MUTED,false,0,16,0,14));
+
+        LinearLayout reminder=vertical(); reminder.setPadding(17,15,17,15); reminder.setBackground(shape(PANEL,18));
+        LinearLayout reminderTop=new LinearLayout(this); reminderTop.setGravity(Gravity.CENTER_VERTICAL);
+        reminderTop.addView(label("🔔",19,LIGHT,true)); TextView rt=label("  VOS RAPPELS SONT ACTIVÉS",12,LIGHT,true); reminderTop.addView(rt); reminder.addView(reminderTop);
+        reminder.addView(padded("La veille de chaque collecte à 19h00",15,WHITE,true,0,9,0,0));
+        root.addView(reminder);
+
+        LinearLayout next=vertical(); next.setPadding(18,17,18,18); next.setBackground(shape(Color.rgb(18,75,43),20));
+        TextView small=label("PROCHAINE COLLECTE",11,LIGHT,true); next.addView(small);
+        nextTitle=label("Chargement…",21,WHITE,true); nextTitle.setPadding(0,9,0,2); next.addView(nextTitle);
+        nextDate=label("",14,Color.rgb(207,244,218),false); next.addView(nextDate);
+        LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2); np.topMargin=16; root.addView(next,np);
+
+        LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL); actions.setPadding(0,18,0,13);
+        TextView heading=label("Toutes les collectes",20,WHITE,true); actions.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+        countText=label("",12,LIGHT,true); actions.addView(countText); root.addView(actions);
+
+        Button add=new Button(this); add.setText("＋   AJOUTER UNE COLLECTE"); add.setTextSize(14); add.setTextColor(Color.rgb(3,29,14)); add.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        add.setAllCaps(false); add.setBackground(shape(GREEN,14)); add.setPadding(12,5,12,5);
+        LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,54); ap.bottomMargin=14; root.addView(add,ap);
         add.setOnClickListener(v->chooseDate());
-        root.addView(text("PROCHAINES COLLECTES",18,GREEN));
-        ScrollView scroll=new ScrollView(this); list=new LinearLayout(this); list.setOrientation(1); scroll.addView(list); root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        setContentView(root); renderList();
+
+        list=vertical(); root.addView(list);
+        TextView foot=padded("ECO-RAPPEL  •  Un geste simple pour la planète 🌱",11,MUTED,false,0,18,0,0);
+        foot.setGravity(Gravity.CENTER); root.addView(foot);
+        renderList();
+    }
+    int colorFor(String type) {
+        if(type.contains("jaune")) return Color.rgb(245,190,45);
+        if(type.contains("bleu")) return Color.rgb(60,160,235);
+        if(type.contains("gris")) return Color.rgb(155,164,168);
+        if(type.contains("vert") || type.contains("Sapin")) return GREEN;
+        return Color.rgb(87,196,129);
     }
     void renderList() {
         if(list==null)return; list.removeAllViews();
-        LocalDate today=LocalDate.now(); int count=0;
-        for(String e:entries()) {
+        LocalDate today=LocalDate.now(), first=null; String firstType=""; int count=0;
+        ArrayList<String> all=entries();
+        for(String e:all) {
             String[] p=e.split("\\|",2); LocalDate d;
             try { d=LocalDate.parse(p[0]); } catch(Exception ex){continue;}
             if(d.isBefore(today)) continue;
-            LinearLayout row=new LinearLayout(this); row.setOrientation(0); row.setGravity(Gravity.CENTER_VERTICAL); row.setBackgroundColor(Color.rgb(20,43,30)); row.setPadding(5,4,5,4);
-            TextView label=text(d.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))+"  •  "+p[1],17,WHITE); row.addView(label,new LinearLayout.LayoutParams(0,-2,1));
-            Button del=new Button(this); del.setText("✕"); del.setTextColor(WHITE); del.setOnClickListener(v->{new AlertDialog.Builder(this).setMessage("Supprimer cette collecte ?").setNegativeButton("Annuler",null).setPositiveButton("Supprimer",(a,b)->{ArrayList<String>x=entries();x.remove(e);save(x);}).show();}); row.addView(del);
-            list.addView(row); count++;
+            if(first==null){first=d;firstType=p[1];}
+            count++;
+            LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(14,12,8,12); row.setBackground(shape(PANEL,15));
+            LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=8; list.addView(row,rp);
+            View dot=new View(this); dot.setBackground(shape(colorFor(p[1]),30)); LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(9,42); dp.rightMargin=13; row.addView(dot,dp);
+            LinearLayout dateBox=vertical(); row.addView(dateBox,new LinearLayout.LayoutParams(0,-2,1));
+            String day=d.format(DateTimeFormatter.ofPattern("dd")); String month=d.format(DateTimeFormatter.ofPattern("MMM",Locale.FRENCH)).toUpperCase(Locale.FRENCH);
+            dateBox.addView(label(day+" "+month,16,WHITE,true));
+            dateBox.addView(padded(p[1],13,MUTED,false,0,3,0,0));
+            TextView del=label("×",25,MUTED,false); del.setGravity(Gravity.CENTER); del.setBackground(shape(PANEL2,12)); row.addView(del,new LinearLayout.LayoutParams(42,42));
+            del.setOnClickListener(v->{new AlertDialog.Builder(this).setTitle("Supprimer la collecte ?").setMessage(p[1]+" • "+d.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))).setNegativeButton("Garder",null).setPositiveButton("Supprimer",(a,b)->{ArrayList<String>x=entries();x.remove(e);save(x);}).show();});
         }
-        if(count==0) list.addView(text("Aucune collecte à venir.",16,WHITE));
+        countText.setText(count+" à venir");
+        if(first!=null) {
+            nextTitle.setText(firstType);
+            nextDate.setText(first.format(DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy",Locale.FRENCH)));
+        } else {
+            nextTitle.setText("Aucune collecte prévue");
+            nextDate.setText("Ajoutez une date pour programmer un rappel.");
+        }
+        if(count==0) list.addView(padded("Aucune collecte à venir pour le moment.",14,MUTED,false,12,18,12,18));
     }
     void chooseDate() {
         Calendar c=Calendar.getInstance();
