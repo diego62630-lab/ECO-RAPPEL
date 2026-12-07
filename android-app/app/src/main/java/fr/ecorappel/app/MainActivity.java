@@ -15,8 +15,8 @@ import java.util.*;
 public class MainActivity extends Activity {
     static final String PREF="eco_rappel", KEY="collectes";
     static final String[] TYPES={"Bac gris","Bac jaune","Bac bleu","Verre","Déchets verts","Sapins de Noël"};
-    static final int BG=Color.rgb(6,17,12), PANEL=Color.rgb(15,35,24), PANEL2=Color.rgb(21,48,32);
-    static final int GREEN=Color.rgb(48,205,112), LIGHT=Color.rgb(158,239,183), WHITE=Color.WHITE, MUTED=Color.rgb(167,190,174);
+    static final int BG=Color.rgb(246,249,244), PANEL=Color.rgb(255,255,255), PANEL2=Color.rgb(226,239,229);
+    static final int GREEN=Color.rgb(45,115,77), LIGHT=Color.rgb(42,94,64), WHITE=Color.WHITE, MUTED=Color.rgb(103,125,109), INK=Color.rgb(34,54,41);
     LinearLayout root, list;
     TextView nextTitle, nextDate, countText;
     SharedPreferences prefs;
@@ -68,14 +68,14 @@ public class MainActivity extends Activity {
 
         LinearLayout brand=new LinearLayout(this); brand.setGravity(Gravity.CENTER_VERTICAL);
         TextView mark=label("♻",34,GREEN,true); mark.setPadding(0,0,10,0); brand.addView(mark);
-        LinearLayout brandWords=vertical(); brandWords.addView(label("ECO-RAPPEL",25,LIGHT,true)); brandWords.addView(label("HESDIN-L’ABBÉ  •  COLLECTES",10,MUTED,true)); brand.addView(brandWords);
+        LinearLayout brandWords=vertical(); brandWords.addView(label("ECO-RAPPEL",25,GREEN,true)); brandWords.addView(label("HESDIN-L’ABBÉ  •  COLLECTES",10,MUTED,true)); brand.addView(brandWords);
         root.addView(brand);
         root.addView(padded("Bonjour ! Voici vos prochaines collectes.",14,MUTED,false,0,16,0,14));
 
         LinearLayout reminder=vertical(); reminder.setPadding(17,15,17,15); reminder.setBackground(shape(PANEL,18));
         LinearLayout reminderTop=new LinearLayout(this); reminderTop.setGravity(Gravity.CENTER_VERTICAL);
         reminderTop.addView(label("🔔",19,LIGHT,true)); TextView rt=label("  VOS RAPPELS SONT ACTIVÉS",12,LIGHT,true); reminderTop.addView(rt); reminder.addView(reminderTop);
-        reminder.addView(padded("La veille de chaque collecte à 19h00",15,WHITE,true,0,9,0,0));
+        reminder.addView(padded("La veille de chaque collecte à 19h00",15,INK,true,0,9,0,0));
         root.addView(reminder);
 
         LinearLayout next=vertical(); next.setPadding(18,17,18,18); next.setBackground(shape(Color.rgb(18,75,43),20));
@@ -85,10 +85,10 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2); np.topMargin=16; root.addView(next,np);
 
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL); actions.setPadding(0,18,0,13);
-        TextView heading=label("Toutes les collectes",20,WHITE,true); actions.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
+        TextView heading=label("Toutes les collectes",20,INK,true); actions.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         countText=label("",12,LIGHT,true); actions.addView(countText); root.addView(actions);
 
-        Button add=new Button(this); add.setText("＋   AJOUTER UNE COLLECTE"); add.setTextSize(14); add.setTextColor(Color.rgb(3,29,14)); add.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
+        Button add=new Button(this); add.setText("＋   AJOUTER UNE COLLECTE"); add.setTextSize(14); add.setTextColor(WHITE); add.setTypeface(Typeface.DEFAULT,Typeface.BOLD);
         add.setAllCaps(false); add.setBackground(shape(GREEN,14)); add.setPadding(12,5,12,5);
         LinearLayout.LayoutParams ap=new LinearLayout.LayoutParams(-1,54); ap.bottomMargin=14; root.addView(add,ap);
         add.setOnClickListener(v->chooseDate());
