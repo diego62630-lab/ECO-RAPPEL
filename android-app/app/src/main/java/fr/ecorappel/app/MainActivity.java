@@ -4,6 +4,8 @@ import android.app.*;
 import android.os.*;
 import android.content.*;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.*;
@@ -15,8 +17,8 @@ import java.util.*;
 public class MainActivity extends Activity {
     static final String PREF="eco_rappel", KEY="collectes";
     static final String[] TYPES={"Bac gris","Bac jaune","Bac bleu","Verre","Déchets verts","Sapins de Noël"};
-    static final int BG=Color.rgb(246,249,244), PANEL=Color.rgb(255,255,255), PANEL2=Color.rgb(226,239,229);
-    static final int GREEN=Color.rgb(45,115,77), LIGHT=Color.rgb(42,94,64), WHITE=Color.WHITE, MUTED=Color.rgb(103,125,109), INK=Color.rgb(34,54,41);
+    static final int BG=Color.rgb(246,239,226), PANEL=Color.rgb(255,252,245), PANEL2=Color.rgb(232,216,190);
+    static final int GREEN=Color.rgb(58,112,72), LIGHT=Color.rgb(47,91,58), WHITE=Color.WHITE, MUTED=Color.rgb(126,108,83), INK=Color.rgb(66,53,39);
     LinearLayout root, list;
     TextView nextTitle, nextDate, countText;
     SharedPreferences prefs;
@@ -78,10 +80,10 @@ public class MainActivity extends Activity {
         reminder.addView(padded("La veille de chaque collecte à 19h00",15,INK,true,0,9,0,0));
         root.addView(reminder);
 
-        LinearLayout next=vertical(); next.setPadding(18,17,18,18); next.setBackground(shape(Color.rgb(18,75,43),20));
+        LinearLayout next=vertical(); next.setPadding(18,17,18,18); next.setBackground(shape(Color.rgb(54,105,66),20));
         TextView small=label("PROCHAINE COLLECTE",11,LIGHT,true); next.addView(small);
         nextTitle=label("Chargement…",21,WHITE,true); nextTitle.setPadding(0,9,0,2); next.addView(nextTitle);
-        nextDate=label("",14,Color.rgb(207,244,218),false); next.addView(nextDate);
+        nextDate=label("",14,Color.rgb(232,242,222),false); next.addView(nextDate);
         LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2); np.topMargin=16; root.addView(next,np);
 
         LinearLayout actions=new LinearLayout(this); actions.setGravity(Gravity.CENTER_VERTICAL); actions.setPadding(0,18,0,13);
@@ -105,6 +107,22 @@ public class MainActivity extends Activity {
         if(type.contains("vert") || type.contains("Sapin")) return GREEN;
         return Color.rgb(87,196,129);
     }
+    class BinIcon extends View {
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        final int binColor;
+        BinIcon(int color) { super(MainActivity.this); binColor=color; }
+        @Override protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w=getWidth(), h=getHeight(), cx=w/2f;
+            paint.setColor(binColor); paint.setStyle(Paint.Style.FILL);
+            float bw=w*0.48f, left=cx-bw/2f, top=h*0.30f, right=cx+bw/2f, bottom=h*0.88f;
+            canvas.drawRoundRect(left,top,right,bottom,w*0.07f,w*0.07f,paint);
+            canvas.drawRoundRect(cx-bw*0.62f,h*0.20f,cx+bw*0.62f,h*0.29f,w*0.04f,w*0.04f,paint);
+            canvas.drawRoundRect(cx-w*0.12f,h*0.12f,cx+w*0.12f,h*0.19f,w*0.03f,w*0.03f,paint);
+            paint.setColor(Color.WHITE); paint.setStrokeWidth(w*0.035f); paint.setStrokeCap(Paint.Cap.ROUND);
+            for(int i=0;i<3;i++){float x=left+bw*(0.28f+i*0.22f); canvas.drawLine(x,top+h*0.12f,x,bottom-h*0.10f,paint);}
+        }
+    }
     void renderList() {
         if(list==null)return; list.removeAllViews();
         LocalDate today=LocalDate.now(), first=null; String firstType=""; int count=0;
@@ -117,7 +135,7 @@ public class MainActivity extends Activity {
             count++;
             LinearLayout row=new LinearLayout(this); row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(14,12,8,12); row.setBackground(shape(PANEL,15));
             LinearLayout.LayoutParams rp=new LinearLayout.LayoutParams(-1,-2); rp.bottomMargin=8; list.addView(row,rp);
-            View dot=new View(this); dot.setBackground(shape(colorFor(p[1]),30)); LinearLayout.LayoutParams dp=new LinearLayout.LayoutParams(9,42); dp.rightMargin=13; row.addView(dot,dp);
+            BinIcon bin=new BinIcon(colorFor(p[1])); LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(42,46); bp.rightMargin=13; row.addView(bin,bp);
             LinearLayout dateBox=vertical(); row.addView(dateBox,new LinearLayout.LayoutParams(0,-2,1));
             String day=d.format(DateTimeFormatter.ofPattern("dd")); String month=d.format(DateTimeFormatter.ofPattern("MMM",Locale.FRENCH)).toUpperCase(Locale.FRENCH);
             String weekday=d.format(DateTimeFormatter.ofPattern("EEEE",Locale.FRENCH)).toUpperCase(Locale.FRENCH);\n            dateBox.addView(label(weekday+"  "+day+" "+month,16,INK,true));
